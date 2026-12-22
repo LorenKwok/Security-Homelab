@@ -21,6 +21,7 @@ In order to learn how a security operations center (SOC) works, I built a small 
 | Domain controller | Windows Server 2022, Active Directory for the `lab.local` domain, at `172.30.1.10` |
 | Windows 11 Enterprise | Domain-joined workstation with the Wazuh agent |
 | Wazuh server | SIEM that collects and alerts on logs from the others (`wazuh-server`, at `172.30.1.24`) |
+| Lab switch | Debian VM running Open vSwitch, connecting pfSense and the lab machines |
 
 ![Lab network topology](screenshots/network-topology.png)
 
@@ -59,12 +60,46 @@ Audit logging took two fixes, both found by testing:
 
 ![Group Policy Management, policies linked to lab.local](screenshots/group-policy-management.png)
 
-## Part 2: Wazuh and log collection
+## Part 2: Adding a Switch
+
+To practise switching, I added a virtual switch between pfSense and the lab machines. It is a Debian VM running Open vSwitch, with one port per machine: port 1 goes to pfSense, port 2 to the domain controller, port 3 to Wazuh, port 4 to the n8n VM (used in my AI triage project) and port 5 to Windows 11. Ports 2 to 5 are on VLAN 10, and Rapid Spanning Tree (RSTP) is turned on.
+
+A VLAN splits one switch into separate networks, and each port is assigned to one. I put every lab machine's port into VLAN 10 with one command per port:
+
+```
+sudo ovs-vsctl add-port br0 port2 tag=10
+```
+
+`br0` is the switch, and `tag=10` puts that port in VLAN 10. The port to pfSense (port 1) carries VLAN 10 untagged, so pfSense needed no changes.
+
+I used VLAN 10 as the lab's main network. Every lab machine is on the same subnet and talks to pfSense as its gateway, so they all belong together in one VLAN. Giving that network a VLAN number, instead of leaving the switch flat, is how real networks are set up, and it means I can later add another VLAN to separate some machines without rewiring anything.
+
+To check it, I pinged pfSense from each lab machine in turn:
+
+```
+ping 172.30.1.1
+```
+
+Between pings, I watched the switch's MAC address table with `sudo ovs-appctl fdb/show br0`. Each time I ran a ping, that machine's port showed up in the table. By the end, the switch had learned one machine on each port, all on VLAN 10:
+
+![Switch MAC address table](screenshots/switch-mac-table.png)
+
+Spanning Tree stops loops between switches, which could otherwise flood the network with copies of the same traffic. I turned on Rapid Spanning Tree (RSTP) and set this switch as the root bridge with a low priority, so the central switch stays the root even if I add more switches later:
+
+```
+sudo ovs-vsctl set bridge br0 rstp_enable=true other_config:rstp-priority=4096
+```
+
+Then I checked the port states with `sudo ovs-appctl rstp/show br0`. All five ports are forwarding:
+
+![RSTP port roles and states](screenshots/switch-rstp-ports.png)
+
+## Part 3: Wazuh and log collection
 
 - **Wazuh:** installed from the Wazuh virtual appliance, with agents on the Windows machines.
 - **pfSense logs into Wazuh:** pfSense sends its logs to Wazuh over syslog (UDP port 5514). I confirmed the logs were arriving with `tcpdump`, then saw them in the dashboard.
 
-## Part 3: Detection tests
+## Part 4: Detection tests
 
 ### Test 1: failed logons (brute force)
 
@@ -157,6 +192,7 @@ The tactics chart shows four tactics with almost the same count. That is because
 Building and testing this lab gave me hands-on practice with the core tools and tasks of SOC work:
 
 - **Network and virtual machine setup:** building the lab's VMs in VirtualBox, and setting up pfSense for firewall, routing and DHCP
+- **Switching:** adding a virtual switch with Open vSwitch, with VLANs and Rapid Spanning Tree
 - **Active Directory:** OUs, users, security groups and Group Policy
 - **Windows audit policy:** choosing what Windows logs, and checking it with `auditpol`
 - **SIEM (Wazuh):** agent deployment, syslog collection and custom dashboard creation
