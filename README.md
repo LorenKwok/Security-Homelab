@@ -1,6 +1,6 @@
 # Security Homelab: Wazuh, pfSense and Active Directory
 
-In order to learn how a security operations centre (SOC) works, I built a small lab in VirtualBox with a firewall, a Windows domain and a SIEM (Wazuh). I used it to practise what SOC analysts do every day: collecting logs, writing detections and reading alerts.
+In order to learn how a security operations centre (SOC) works, I built a small lab in VirtualBox with a firewall, a Windows domain and a SIEM (Wazuh). I used it to practice what SOC analysts do every day: collecting logs, writing detections and reading alerts.
 
 ## Key learning outcomes
 
@@ -62,7 +62,7 @@ Audit logging took two fixes, both found by testing:
 
 ## Part 2: Adding a Switch
 
-To practise switching, I added a virtual switch between pfSense and the lab machines. It is a Debian VM running Open vSwitch, with one port per machine: port 1 goes to pfSense, port 2 to the domain controller, port 3 to Wazuh, port 4 to the n8n VM (used in my AI triage project) and port 5 to Windows 11. Ports 2 to 5 are on VLAN 10, and Rapid Spanning Tree (RSTP) is turned on.
+To practice switching, I added a virtual switch between pfSense and the lab machines. It is a Debian VM running Open vSwitch, with one port per machine: port 1 goes to pfSense, port 2 to the domain controller, port 3 to Wazuh, port 4 to the n8n VM (used in my AI triage project) and port 5 to Windows 11. Ports 2 to 5 are on VLAN 10, and Rapid Spanning Tree (RSTP) is turned on.
 
 A VLAN splits one switch into separate networks, and each port is assigned to one. I put every lab machine's port into VLAN 10 with one command per port:
 
