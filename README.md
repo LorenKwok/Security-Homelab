@@ -1,6 +1,6 @@
 # Security Homelab: Wazuh, pfSense and Active Directory
 
-In order to learn how a security operations center (SOC) works, I built a small lab in VirtualBox with a firewall, a Windows domain and a SIEM (Wazuh). I used it to practise what SOC analysts do every day: collecting logs, writing detections and reading alerts.
+In order to learn how a security operations centre (SOC) works, I built a small lab in VirtualBox with a firewall, a Windows domain and a SIEM (Wazuh). I used it to practise what SOC analysts do every day: collecting logs, writing detections and reading alerts.
 
 ## Key learning outcomes
 
