@@ -121,7 +121,7 @@ The alerts they produced:
 
 ### Test 2: clearing the event log
 
-Attackers clear logs to hide what they did (MITRE ATT&CK "Clear Windows Event Logs"). I tested two cases.
+Attackers clear logs to hide what they did (MITRE ATT&CK T1685.005, "Clear Windows Event Logs", tactic Defense Impairment). I tested two cases.
 
 **Case 1: a standard user tries to clear the log.** Windows says "Access is denied". Wazuh only gives each denial a low-level alert (rule 60107, level 4), which is easy to miss. I wrote a custom rule that raises a level 10 alert when this happens 5 times within 60 seconds:
 
@@ -145,7 +145,7 @@ The rule's details in the Wazuh dashboard confirm the settings and the MITRE map
 
 ![Rule 100100 details](screenshots/rule-100100-details.png)
 
-**A note on the MITRE ID.** Wazuh tags this rule T1070.001 ("Clear Windows Event Logs", tactic Defense Evasion). When I opened `attack.mitre.org/techniques/T1070/001/`, the site redirected to **T1685.005**, "Disable or Modify Tools: Clear Windows Event Logs", under the tactic Defense Impairment. So the same technique now has a newer ID. I kept Wazuh's T1070.001 in the rule because that is what its ruleset uses.
+**A note on the MITRE ID.** The current ID for this technique is **T1685.005** ("Disable or Modify Tools: Clear Windows Event Logs", tactic Defense Impairment). MITRE renumbered it in April 2026, when [ATT&CK v19](https://attack.mitre.org/resources/updates/updates-april-2026/) split the Defense Evasion tactic into Stealth and Defense Impairment. Wazuh's ATT&CK data still uses the older ID, T1070.001 (Defense Evasion), so that is the ID in my rule and in the alerts above.
 
 ![MITRE ATT&CK Clear Windows Event Logs](screenshots/mitre-clear-windows-event-logs.png)
 
